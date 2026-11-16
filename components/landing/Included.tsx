@@ -3,13 +3,13 @@ import Image from "next/image";
 const imageCards = [
   {
     title: "Home-style meals",
-    body: "Nutritious, freshly prepared food that tastes like a home kitchen, because it is one.",
+    body: "Nutritious, freshly prepared meals that bring the comfort and familiarity of a home kitchen.",
     src: "/images/meals.jpg",
     alt: "Fresh ingredients being prepared at a kitchen table",
   },
   {
     title: "Daily housekeeping",
-    body: "Come home to a fresh, cared-for space, every single day.",
+    body: "Come home to a fresh, cared-for space every single day.",
     src: "/images/housekeeping.jpg",
     alt: "Smiling housekeeper holding fresh folded towels",
   },

@@ -13,7 +13,7 @@ export function OurStory() {
             that supports her independence and surrounds her with community.
           </p>
           <p className="mt-5 text-lg leading-relaxed">
-            Sitting between upscale co-living and boutique hospitality, DarShe brings together
+            Positioned between upscale co-living and boutique hospitality, DarShe brings together
             comfort, safety and convenience under one roof. It is a lifestyle home where ambition
             meets belonging, and where you can recharge, connect and thrive in this city of dreams.
           </p>

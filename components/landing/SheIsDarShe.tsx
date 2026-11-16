@@ -17,7 +17,7 @@ export function SheIsDarShe() {
           <h2 className="text-4xl leading-tight sm:text-5xl lg:text-6xl">She is DarShe.</h2>
           <p className="mt-6 text-lg leading-relaxed text-body-muted">
             She might be a young professional starting her first role in Dubai, an expat settling
-            into a new city, a teacher, or a student finding her feet. Between 22 and 40, she is
+            into a new city, a teacher, or a student finding her feet. Aged between 22 and 40, she is
             looking for independence without isolation, and modern living that feels safe,
             affordable and aspirational.
           </p>
