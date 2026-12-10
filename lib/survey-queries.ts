@@ -35,20 +35,12 @@ export const CONTACT_OPTIONS = [
   "No contact details",
 ] as const;
 
-/** Filter on the rant call request in the closing "Got something more to say?" section. */
-export const RANT_OPTIONS = ["Asked for a rant call", "No rant call"] as const;
-
-export function wantsRantCall(a: Answers): boolean {
-  return a[RANT.call] === "Yes";
-}
-
 export interface SurveyFilters {
   q: string;
   age?: string;
   employment?: string;
   interest?: string;
   contact?: string;
-  rant?: string;
   /** YYYY-MM-DD, Dubai calendar day, inclusive */
   from?: string;
   to?: string;
@@ -72,9 +64,6 @@ export function parseSurveyFilters(sp: SearchParams): SurveyFilters {
   const contact = first(sp.contact);
   if ((CONTACT_OPTIONS as readonly string[]).includes(contact)) filters.contact = contact;
 
-  const rant = first(sp.rant);
-  if ((RANT_OPTIONS as readonly string[]).includes(rant)) filters.rant = rant;
-
   const from = first(sp.from);
   const to = first(sp.to);
   if (DATE_RE.test(from)) filters.from = from;
@@ -84,7 +73,7 @@ export function parseSurveyFilters(sp: SearchParams): SurveyFilters {
 }
 
 export function hasFilters(f: SurveyFilters): boolean {
-  return Boolean(f.q || f.age || f.employment || f.interest || f.contact || f.rant || f.from || f.to);
+  return Boolean(f.q || f.age || f.employment || f.interest || f.contact || f.from || f.to);
 }
 
 /** Dubai is UTC+4 all year (no daylight saving), so day boundaries are fixed offsets. */
@@ -123,9 +112,6 @@ export function applySurveyFilters(rows: SurveyResponse[], f: SurveyFilters): Su
     if (f.contact === "Declined to be contacted" && r.contactConsent !== false) return false;
     if (f.contact === "No contact details" && (r.email || r.whatsapp)) return false;
 
-    if (f.rant === "Asked for a rant call" && !wantsRantCall(a)) return false;
-    if (f.rant === "No rant call" && wantsRantCall(a)) return false;
-
     const t = r.createdAt.getTime();
     if (from !== null && t < from) return false;
     if (to !== null && t > to) return false;
@@ -143,7 +129,6 @@ export function toQuery(f: SurveyFilters, page?: number): string {
     if (v) p.set(af.param, v);
   }
   if (f.contact) p.set("contact", f.contact);
-  if (f.rant) p.set("rant", f.rant);
   if (f.from) p.set("from", f.from);
   if (f.to) p.set("to", f.to);
   if (page && page > 1) p.set("page", String(page));

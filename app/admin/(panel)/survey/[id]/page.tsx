@@ -65,14 +65,6 @@ export default async function SurveyResponsePage({ params }: { params: Promise<{
                           ) : (
                             <span className="text-body-muted">No comment</span>
                           )
-                        ) : f.key === RANT.call ? (
-                          value === "Yes" ? (
-                            <span className="inline-flex rounded-full bg-terracotta px-3 py-0.5 text-sm font-semibold text-card">
-                              Yes, wants a call
-                            </span>
-                          ) : (
-                            "No"
-                          )
                         ) : f.key === RANT.phone && value ? (
                           <>
                             <span className="mr-3">{value}</span>
