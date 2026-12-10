@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { getClientIp, hashIp } from "@/lib/request-ip";
-import { ALL_QUESTIONS, CONTACT, pickAnswers, validateQuestions } from "@/lib/survey";
+import { CONTACT, pickAnswers, validateSurvey } from "@/lib/survey";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { errors, cleaned } = validateQuestions(ALL_QUESTIONS, pickAnswers(raw.answers));
+  const { errors, cleaned } = validateSurvey(pickAnswers(raw.answers));
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, errors }, { status: 400 });
   }

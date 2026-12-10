@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/admin/DeleteButton";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 import { formatDubai, whatsappUrl } from "@/lib/format";
-import { SURVEY_SECTIONS, formatAnswer } from "@/lib/survey";
+import { RANT, RANT_FIELDS, SURVEY_SECTIONS, answerParts } from "@/lib/survey";
 import { answersOf } from "@/lib/survey-queries";
 import { deleteSurveyResponse } from "../actions";
 
@@ -19,6 +19,9 @@ export default async function SurveyResponsePage({ params }: { params: Promise<{
 
   const answers = answersOf(response);
   const wa = response.whatsapp ? whatsappUrl(response.whatsapp) : null;
+  const rantPhone = answers[RANT.phone];
+  const rantWa = typeof rantPhone === "string" && rantPhone ? whatsappUrl(rantPhone) : null;
+  const rantUsed = RANT_FIELDS.some((f) => typeof answers[f.key] === "string" && answers[f.key] !== "");
   const link = "font-medium text-terracotta-dark underline underline-offset-4 hover:no-underline";
 
   return (
@@ -47,9 +50,49 @@ export default async function SurveyResponsePage({ params }: { params: Promise<{
           <section key={section.id} className="rounded-2xl border border-line bg-card px-6 py-2">
             <h2 className="border-b border-line py-4 text-2xl">{section.title}</h2>
             <dl>
+              {section.kind === "rant" &&
+                RANT_FIELDS.map((f) => {
+                  const value = typeof answers[f.key] === "string" ? (answers[f.key] as string) : "";
+                  return (
+                    <div key={f.key} className="grid gap-1 border-b border-line py-4 last:border-0 sm:grid-cols-[1fr_1fr] sm:gap-8">
+                      <dt className="text-sm text-body-muted">{f.label}</dt>
+                      <dd className="text-ink">
+                        {!rantUsed ? (
+                          <span className="text-body-muted">Not answered</span>
+                        ) : f.key === RANT.text ? (
+                          value ? (
+                            <p className="whitespace-pre-wrap break-words">{value}</p>
+                          ) : (
+                            <span className="text-body-muted">No comment</span>
+                          )
+                        ) : f.key === RANT.call ? (
+                          value === "Yes" ? (
+                            <span className="inline-flex rounded-full bg-terracotta px-3 py-0.5 text-sm font-semibold text-card">
+                              Yes, wants a call
+                            </span>
+                          ) : (
+                            "No"
+                          )
+                        ) : f.key === RANT.phone && value ? (
+                          <>
+                            <span className="mr-3">{value}</span>
+                            {rantWa && (
+                              <a href={rantWa} target="_blank" rel="noopener noreferrer" className={link}>
+                                Open in WhatsApp
+                              </a>
+                            )}
+                          </>
+                        ) : (
+                          value || <span className="text-body-muted">Not answered</span>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
               {section.questions.map((q) => {
                 const value = answers[q.id];
-                const text = formatAnswer(value);
+                const parts = answerParts(answers, q.id);
+                const text = parts.join("; ");
                 return (
                   <div key={q.id} className="grid gap-1 border-b border-line py-4 last:border-0 sm:grid-cols-[1fr_1fr] sm:gap-8">
                     <dt className="text-sm text-body-muted">
@@ -72,7 +115,7 @@ export default async function SurveyResponsePage({ params }: { params: Promise<{
                         </>
                       ) : Array.isArray(value) ? (
                         <ul className="list-disc space-y-0.5 pl-5">
-                          {value.map((v) => (
+                          {parts.map((v) => (
                             <li key={v}>{v}</li>
                           ))}
                         </ul>

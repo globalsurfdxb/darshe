@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 
 const links = [
-  { href: "#story", label: "Our story" },
-  { href: "#spaces", label: "The spaces" },
-  { href: "#included", label: "What's included" },
+  // { href: "#story", label: "Our story" },
+  // { href: "#spaces", label: "The spaces" },
+  // { href: "#included", label: "What's included" },
   { href: "#she", label: "She is DarShe" },
 ];
 
