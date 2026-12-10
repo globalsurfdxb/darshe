@@ -744,10 +744,12 @@ export const RANT_MIN_LENGTH = 10;
 export const RANT_MAX_LENGTH = 2000;
 export const RANT_PHONE_MAX_LENGTH = 20;
 
-/** Labels for the admin views and the CSV export, in display order. */
+/**
+ * Labels for the admin views and the CSV export, in display order. The rant
+ * call request is still stored but hidden here, since the form no longer offers it.
+ */
 export const RANT_FIELDS = [
   { key: RANT.text, label: "Comment" },
-  { key: RANT.call, label: "Asked for a rant call with the founder" },
   { key: RANT.phone, label: "Phone number" },
   { key: RANT.consent, label: "Happy for the team to read the comment and get in touch" },
 ] as const;

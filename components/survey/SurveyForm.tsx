@@ -322,27 +322,6 @@ function RantSection({
         <p className="mt-1.5 text-body-muted">
           Prefer to talk it out? Book a short video chat and let it all out.
         </p>
-        <button
-          type="button"
-          aria-pressed={call}
-          onClick={() => onChange(RANT.call, call ? "" : "Yes")}
-          className={`mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition-colors ${
-            call
-              ? "bg-terracotta text-card hover:bg-terracotta-dark"
-              : "bg-terracotta/10 text-terracotta-dark hover:bg-terracotta/20"
-          }`}
-        >
-          {call ? (
-            <>
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3 8.5l3.2 3.2L13 4.8" />
-              </svg>
-              Rant call requested
-            </>
-          ) : (
-            "Book a Rant Call"
-          )}
-        </button>
         <p aria-live="polite" className="mt-2 text-sm text-body-muted">
           {call ? "We'll message you on the number below to set a time. Tap again to cancel." : ""}
         </p>

@@ -8,7 +8,6 @@ import { answerParts } from "@/lib/survey";
 import {
   ANSWER_FILTERS,
   CONTACT_OPTIONS,
-  RANT_OPTIONS,
   SURVEY_PAGE_SIZE,
   answersOf,
   applySurveyFilters,
@@ -17,7 +16,6 @@ import {
   parsePage,
   parseSurveyFilters,
   toQuery,
-  wantsRantCall,
   type SearchParams,
 } from "@/lib/survey-queries";
 import { deleteSurveyResponse } from "./actions";
@@ -122,20 +120,6 @@ export default async function SurveyListPage({
         </div>
 
         <div>
-          <label htmlFor="rant" className="field-label">
-            Rant call
-          </label>
-          <select id="rant" name="rant" defaultValue={filters.rant ?? ""} className="field-input">
-            <option value="">All</option>
-            {RANT_OPTIONS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
           <label htmlFor="from" className="field-label">
             Received from
           </label>
@@ -178,7 +162,6 @@ export default async function SurveyListPage({
               <th scope="col" className="px-4 py-3 font-semibold">Would consider DarShe</th>
               <th scope="col" className="px-4 py-3 font-semibold">Contact</th>
               <th scope="col" className="px-4 py-3 font-semibold">Contact OK</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Rant call</th>
               <th scope="col" className="px-4 py-3">
                 <span className="sr-only">Actions</span>
               </th>
@@ -187,7 +170,7 @@ export default async function SurveyListPage({
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-4 py-14 text-center text-body-muted">
+                <td colSpan={8}className="px-4 py-14 text-center text-body-muted">
                   {filtered ? "No responses match these filters." : "No survey responses yet."}
                 </td>
               </tr>
@@ -215,15 +198,6 @@ export default async function SurveyListPage({
                     <td className="px-4 py-3.5">{r.email ?? r.whatsapp ?? <span className="text-body-muted">—</span>}</td>
                     <td className="px-4 py-3.5">
                       {r.contactConsent === null ? <span className="text-body-muted">—</span> : r.contactConsent ? "Yes" : "No"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
-                      {wantsRantCall(a) ? (
-                        <span className="inline-flex rounded-full bg-terracotta px-2.5 py-0.5 text-xs font-semibold text-card">
-                          Requested
-                        </span>
-                      ) : (
-                        <span className="text-body-muted">—</span>
-                      )}
                     </td>
                     <td className="px-4 py-3.5">
                       <DeleteButton
