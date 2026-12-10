@@ -532,13 +532,13 @@ export function SurveyForm() {
     e.preventDefault();
     if (submitting) return;
 
-    // const { errors: errs } = validateSection(section, answers);
-    // setErrors(errs);
-    // if (Object.keys(errs).length > 0) {
-    //   focusFirstError(errs, sectionFieldKeys(section));
-    //   return;
-    // }
-    // if (isLast) void submit();
+    const { errors: errs } = validateSection(section, answers);
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      focusFirstError(errs, sectionFieldKeys(section));
+      return;
+    }
+    if (isLast) void submit();
     else setStep((s) => s + 1);
   }
 
