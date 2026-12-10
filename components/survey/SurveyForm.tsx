@@ -277,7 +277,7 @@ function RantSection({
       {/* Option 1: write it out */}
       <div className="mt-8">
         <h3 id="rant-heading" className="flex items-center gap-2.5 font-sans text-xl font-semibold text-espresso">
-          <span aria-hidden="true">💬</span>
+          {/* <span aria-hidden="true">💬</span> */}
           Rant right here
         </h3>
         <p id="rant-help" className="mt-1.5 text-body-muted">
@@ -316,7 +316,7 @@ function RantSection({
       {/* Option 2: talk to the founder */}
       <div>
         <h3 className="flex items-center gap-2.5 font-sans text-xl font-semibold text-espresso">
-          <span aria-hidden="true">📞</span>
+          {/* <span aria-hidden="true">📞</span> */}
           Or rant with the founder
         </h3>
         <p className="mt-1.5 text-body-muted">
@@ -532,13 +532,13 @@ export function SurveyForm() {
     e.preventDefault();
     if (submitting) return;
 
-    const { errors: errs } = validateSection(section, answers);
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) {
-      focusFirstError(errs, sectionFieldKeys(section));
-      return;
-    }
-    if (isLast) void submit();
+    // const { errors: errs } = validateSection(section, answers);
+    // setErrors(errs);
+    // if (Object.keys(errs).length > 0) {
+    //   focusFirstError(errs, sectionFieldKeys(section));
+    //   return;
+    // }
+    // if (isLast) void submit();
     else setStep((s) => s + 1);
   }
 
@@ -593,7 +593,7 @@ export function SurveyForm() {
         className="scroll-mt-24 text-3xl outline-none sm:text-4xl"
       >
         {section.title}
-        {section.kind === "rant" && <span aria-hidden="true"> ☕</span>}
+        {/* {section.kind === "rant" && <span aria-hidden="true"> ☕</span>} */}
       </h2>
       {section.intro &&
         (section.kind === "rant" ? (
