@@ -18,14 +18,14 @@ export function Hero() {
             home-style meals are all taken care of, so you can come home to calm, comfort and a
             community that truly gets you.
           </p>
-          <div data-hero className="mt-8 flex flex-wrap gap-3">
+          {/* <div data-hero className="mt-8 flex flex-wrap gap-3">
             <Link href="/survey" className="btn-primary">
               Find your place
             </Link>
             <a href="#spaces" className="btn-outline">
               Explore the spaces
             </a>
-          </div>
+          </div> */}
           <div data-hero className="mt-10 max-w-[34rem] border-t border-line pt-6">
             <p className="text-[0.95rem] leading-relaxed text-body-muted">
               <span className="font-display text-xl text-espresso">Dar</span> means &quot;home&quot;

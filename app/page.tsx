@@ -17,10 +17,10 @@ export default function HomePage() {
       <Header />
       <main>
         <Hero />
-        <OurStory />
+        {/* <OurStory />
         <Pillars />
         <Spaces />
-        <Included />
+        <Included /> */}
         <SheIsDarShe />
       </main>
       <Footer />

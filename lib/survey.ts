@@ -29,6 +29,8 @@ export interface Question {
 
 export interface Section {
   id: string;
+  /** "rant" is the free-form closing section with its own layout and rules (see RANT below). */
+  kind?: "questions" | "rant";
   title: string;
   intro?: string;
   questions: Question[];
@@ -536,7 +538,7 @@ export const SURVEY_SECTIONS: Section[] = [
     id: "contact",
     title: "Contact details",
     intro:
-      "This last section is optional. Share your details only if you would like to hear from the DarShe team.",
+      "This section is optional. Share your details only if you would like to hear from the DarShe team.",
     questions: [
       {
         id: "q31",
@@ -580,11 +582,50 @@ export const SURVEY_SECTIONS: Section[] = [
       },
     ],
   },
+  {
+    id: "more",
+    kind: "rant",
+    title: "Got something more to say? Let it out.",
+    intro:
+      "Tell us about your worst flatmate, your dream kitchen, or the WiFi that betrayed you. Choose your style:",
+    questions: [],
+  },
 ];
 
 export const ALL_QUESTIONS: Question[] = SURVEY_SECTIONS.flatMap((s) => s.questions);
 
 export type Answers = Record<string, string | string[]>;
+
+/** The option that asks the respondent to write in their own answer. */
+export const OTHER_OPTION = "Other";
+export const OTHER_MAX_LENGTH = 120;
+
+/** Answer key for the free-text "Other" response of a question, e.g. "q2_other". */
+export function otherKey(questionId: string): string {
+  return `${questionId}_other`;
+}
+
+export function hasOtherOption(q: Question): boolean {
+  return q.options?.includes(OTHER_OPTION) ?? false;
+}
+
+function selectedValues(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === "string");
+  return typeof value === "string" && value ? [value] : [];
+}
+
+export function isOtherSelected(q: Question, value: unknown): boolean {
+  return hasOtherOption(q) && selectedValues(value).includes(OTHER_OPTION);
+}
+
+/** Answer values for display, with "Other" expanded to "Other: <their text>" when given. */
+export function answerParts(answers: Answers, questionId: string): string[] {
+  const other = answers[otherKey(questionId)];
+  const otherText = typeof other === "string" ? other.trim() : "";
+  return selectedValues(answers[questionId]).map((v) =>
+    v === OTHER_OPTION && otherText ? `${OTHER_OPTION}: ${otherText}` : v,
+  );
+}
 
 /** Id of the question that carries each contact field. */
 export const CONTACT = { firstName: "q31", email: "q32", whatsapp: "q33", consent: "q34" } as const;
@@ -661,6 +702,16 @@ export function validateQuestions(
       continue;
     }
     cleaned[q.id] = parsed.data as string | string[];
+
+    // "Other" needs the respondent's own answer; it is dropped when "Other" isn't selected.
+    if (isOtherSelected(q, parsed.data)) {
+      const key = otherKey(q.id);
+      const raw = answers[key];
+      const text = typeof raw === "string" ? raw.trim() : "";
+      if (!text) errors[key] = "Please tell us your answer.";
+      else if (text.length > OTHER_MAX_LENGTH) errors[key] = `Please keep this under ${OTHER_MAX_LENGTH} characters.`;
+      else cleaned[key] = text;
+    }
   }
 
   // Consent is needed when the respondent leaves contact details.
@@ -677,6 +728,119 @@ export function validateQuestions(
   return { errors, cleaned };
 }
 
+/* ------------------------------------------------------------------------- */
+/* "Got something more to say?" closing section                              */
+/* ------------------------------------------------------------------------- */
+
+/** Answer keys for the closing section. "Yes" marks the toggles; empty means not chosen. */
+export const RANT = {
+  text: "rant",
+  call: "rant_call",
+  phone: "rant_phone",
+  consent: "rant_consent",
+} as const;
+
+export const RANT_MIN_LENGTH = 10;
+export const RANT_MAX_LENGTH = 2000;
+export const RANT_PHONE_MAX_LENGTH = 20;
+
+/** Labels for the admin views and the CSV export, in display order. */
+export const RANT_FIELDS = [
+  { key: RANT.text, label: "Comment" },
+  { key: RANT.call, label: "Asked for a rant call with the founder" },
+  { key: RANT.phone, label: "Phone number" },
+  { key: RANT.consent, label: "Happy for the team to read the comment and get in touch" },
+] as const;
+
+/**
+ * Phone number as typed next to the fixed "+971" prefix. A leading 0 is
+ * dropped; numbers starting with "+" or "00" are taken as international.
+ * Returns E.164-style "+971501234567", or null when it isn't a valid number.
+ */
+export function normalizeRantPhone(input: string): string | null {
+  const v = input.trim();
+  if (v.length > RANT_PHONE_MAX_LENGTH || !/^[0-9+\-\s()]+$/.test(v)) return null;
+  // "+" is only allowed at the start.
+  if (v.lastIndexOf("+") > 0) return null;
+  const digits = v.replace(/\D/g, "");
+  if (v.startsWith("+") || v.startsWith("00")) {
+    const intl = v.startsWith("00") ? digits.slice(2) : digits;
+    return intl.length >= 8 && intl.length <= 15 ? `+${intl}` : null;
+  }
+  const local = digits.replace(/^0+/, "");
+  return local.length >= 8 && local.length <= 9 ? `+971${local}` : null;
+}
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * Comment, phone number and consent are required. The rant call is an
+ * optional extra and is always stored as "Yes" or "No".
+ */
+export function validateRant(answers: Answers): { errors: Record<string, string>; cleaned: Answers } {
+  const errors: Record<string, string> = {};
+  const text = cleanComment(answers[RANT.text]);
+  const call = answers[RANT.call] === "Yes";
+  const phoneInput = str(answers[RANT.phone]);
+  const consent = answers[RANT.consent] === "Yes";
+
+  if (!text) errors[RANT.text] = "Please share your thoughts before submitting.";
+  else if (text.length < RANT_MIN_LENGTH) errors[RANT.text] = `Please write at least ${RANT_MIN_LENGTH} characters.`;
+  else if (text.length > RANT_MAX_LENGTH) errors[RANT.text] = `Please keep this under ${RANT_MAX_LENGTH} characters.`;
+
+  const phone = phoneInput ? normalizeRantPhone(phoneInput) : null;
+  if (!phoneInput) errors[RANT.phone] = "Please enter your phone number.";
+  else if (!phone) errors[RANT.phone] = "Enter a valid UAE number, or start with + for another country.";
+
+  if (!consent) errors[RANT.consent] = "Please tick this box to confirm we may read your comment and contact you.";
+
+  if (Object.keys(errors).length > 0) return { errors, cleaned: {} };
+
+  return {
+    errors,
+    cleaned: {
+      [RANT.text]: text,
+      [RANT.call]: call ? "Yes" : "No",
+      [RANT.phone]: phone as string,
+      [RANT.consent]: "Yes",
+    },
+  };
+}
+
+/** Trimmed comment with Windows line endings normalised and control characters removed. */
+function cleanComment(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim();
+}
+
+/** Validates one step of the survey. */
+export function validateSection(section: Section, answers: Answers) {
+  return section.kind === "rant" ? validateRant(answers) : validateQuestions(section.questions, answers);
+}
+
+/** Validates the whole survey (used by POST /api/survey). */
+export function validateSurvey(answers: Answers): { errors: Record<string, string>; cleaned: Answers } {
+  const errors: Record<string, string> = {};
+  const cleaned: Answers = {};
+  for (const section of SURVEY_SECTIONS) {
+    const r = validateSection(section, answers);
+    Object.assign(errors, r.errors);
+    Object.assign(cleaned, r.cleaned);
+  }
+  return { errors, cleaned };
+}
+
+/** Field names of a step in on-screen order, used to find and focus the first error. */
+export function sectionFieldKeys(section: Section): string[] {
+  if (section.kind === "rant") return [RANT.text, RANT.phone, RANT.consent];
+  return section.questions.flatMap((q) => (hasOtherOption(q) ? [q.id, otherKey(q.id)] : [q.id]));
+}
+
 /** Pulls plain answers out of an untrusted JSON body: only known question ids, only strings / string arrays. */
 export function pickAnswers(input: unknown): Answers {
   const out: Answers = {};
@@ -686,6 +850,14 @@ export function pickAnswers(input: unknown): Answers {
     const v = raw[q.id];
     if (typeof v === "string") out[q.id] = v;
     else if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[q.id] = v as string[];
+    if (hasOtherOption(q)) {
+      const other = raw[otherKey(q.id)];
+      if (typeof other === "string") out[otherKey(q.id)] = other;
+    }
+  }
+  for (const key of Object.values(RANT)) {
+    const v = raw[key];
+    if (typeof v === "string") out[key] = v;
   }
   return out;
 }

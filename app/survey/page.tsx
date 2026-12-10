@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { SurveyForm } from "@/components/survey/SurveyForm";
-import { Logo } from "@/components/ui/Logo";
+import { PrivacyLink } from "@/components/ui/PrivacyLink";
+import { SubpageHeader } from "@/components/ui/SubpageHeader";
 
 export const metadata: Metadata = {
   title: "Women's Housing Survey | DarShe",
@@ -16,16 +16,7 @@ export default function SurveyPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line bg-cream/95">
-        <div className="container-page flex h-[72px] items-center justify-between">
-          <Link href="/" aria-label="DarShe home">
-            <Logo />
-          </Link>
-          <Link href="/" className="text-[0.95rem] font-medium text-body-muted hover:text-terracotta-dark">
-            Back to site
-          </Link>
-        </div>
-      </header>
+      <SubpageHeader />
 
       <main className="mx-auto w-full max-w-[1100px] px-5 py-12 sm:px-8 sm:py-16">
         <div className="mb-10 text-center">
@@ -40,7 +31,12 @@ export default function SurveyPage() {
       </main>
 
       <footer className="pb-12 text-center text-sm text-body-muted">
-        © {year} DarShe. Co-living for working women in Dubai.
+        <p>© {year} DarShe. Co-living for working women in Dubai.</p>
+        <p className="mt-2">
+          <PrivacyLink newTab className="font-medium text-body-muted underline underline-offset-4 hover:text-terracotta-dark">
+            Data Privacy
+          </PrivacyLink>
+        </p>
       </footer>
     </div>
   );

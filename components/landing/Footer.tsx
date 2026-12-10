@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { PrivacyLink } from "@/components/ui/PrivacyLink";
 import { siteConfig } from "@/lib/site-config";
 
 export function Footer() {
@@ -40,9 +41,14 @@ export function Footer() {
       </div>
 
       <div className="border-t border-card/20">
-        <p className="container-page py-6 text-sm text-card/80">
-          © {year} DarShe. Co-living for working women in Dubai.
-        </p>
+        <div className="container-page flex flex-col gap-3 py-6 text-sm text-card/80 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} DarShe. Co-living for working women in Dubai.</p>
+          <nav aria-label="Legal">
+            <PrivacyLink className="font-medium text-card/90 underline-offset-4 hover:text-card hover:underline">
+              Data Privacy
+            </PrivacyLink>
+          </nav>
+        </div>
       </div>
     </footer>
   );

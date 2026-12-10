@@ -11,6 +11,11 @@ export const siteConfig = {
   // Public contact email (shown in the footer and on the survey error message).
   email: "hello@darshe.org",
 
+  // Data Privacy page, "Contact us" section.
+  // TODO before launch: the registered legal entity name and the official privacy contact email.
+  legalName: "DarShe",
+  privacyEmail: "hello@darshe.org",
+
   // Location shown in the footer. Only the city and country are published, no street address.
   location: "Dubai, UAE",
 
