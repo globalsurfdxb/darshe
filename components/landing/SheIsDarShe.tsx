@@ -15,6 +15,7 @@ const statements = [
   "She wants safety, comfort and WiFi that never fails. Because buffering during her Friday night series is a crime.",
 ];
 
+
 export function SheIsDarShe() {
   return (
     <section id="she" className="scroll-mt-20 bg-blush section-y">
