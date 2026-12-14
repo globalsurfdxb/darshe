@@ -6,7 +6,7 @@ export function Hero() {
     <section id="top" className="section-y !pt-12 sm:!pt-16">
       <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <p data-hero className="eyebrow">Co-living for working women · Dubai</p>
+          {/* <p data-hero className="eyebrow">Co-living for working women · Dubai</p> */}
           <h1 data-hero className="text-[2.9rem] leading-[1.05] sm:text-6xl lg:text-[4.5rem]">
             Her Home,
             <br />
