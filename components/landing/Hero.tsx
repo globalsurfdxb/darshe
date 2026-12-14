@@ -8,15 +8,18 @@ export function Hero() {
         <div>
           {/* <p data-hero className="eyebrow">Co-living for working women · Dubai</p> */}
           <h1 data-hero className="text-[2.9rem] leading-[1.05] sm:text-6xl lg:text-[4.5rem]">
-            Her Home,
+            Your future home away from home?
             <br />
-            <span className="italic text-terracotta">Her Haven.</span>
+            <span className="italic text-terracotta"> Let's talk.</span>
           </h1>
           <p data-hero className="mt-6 max-w-[34rem] text-lg leading-relaxed text-body-muted">
-            Welcome to DarShe, a modern, all-inclusive home made exclusively for working women in
+            {/* Welcome to DarShe, a modern, all-inclusive home made exclusively for working women in
             Dubai. Thoughtfully designed rooms, daily housekeeping, laundry and nourishing
             home-style meals are all taken care of, so you can come home to calm, comfort and a
-            community that truly gets you.
+            community that truly gets you. */}
+            Welcome to DarShe, a modern, women-only co-living space in Dubai, where thoughtfully designed rooms, everyday comforts and a welcoming community make you feel at home.
+            We're dreaming up a safe, affordable living experience for women, and we want you to help shape it. Take a quick survey and we'll pop you on the waitlist.
+            Takes about 5 minutes. For women living or working in Dubai.
           </p>
           {/* <div data-hero className="mt-8 flex flex-wrap gap-3">
             <Link href="/survey" className="btn-primary">
